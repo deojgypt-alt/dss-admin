@@ -238,8 +238,10 @@
         <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 font-extrabold">💰 Fees: <span id="sumFees">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-extrabold">💚 Funds: <span id="sumFunds">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-extrabold">📊 Total: <span id="sumGrand">₹0</span></span>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 font-extrabold">📅 Expiring: <span id="sumExpiring">0</span></span>
       </div>
       <div class="flex items-center gap-2">
+        <button id="btnOpenNotice" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm">📢 Notice</button>
         <button id="btnOpenAwards" type="button" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[11px] font-extrabold cursor-pointer shadow-sm">🏆 Awards <span id="awardsCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
         <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer">📊 Export CSV</button>
         <button id="btnChangePin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">🔐 PIN</button>
@@ -410,6 +412,7 @@
               <button id="btnAdminDownload" type="button" class="py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold cursor-pointer">⬇️ డౌన్‌లోడ్ PNG</button>
               <button id="btnAdminPrint" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-extrabold cursor-pointer">🖨️ ప్రింట్</button>
             </div>
+            <button id="btnOpenFundReceipt" type="button" class="no-print hidden w-full max-w-[360px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer shadow">🧾 Generate Fund Donation Receipt PNG</button>
             <button id="btnAdminWhatsAppApprove" type="button" class="no-print w-full max-w-[360px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow cursor-pointer">💬 Send Approved on WhatsApp</button>
           </div>
         </div>
@@ -661,6 +664,40 @@
     </div>
   </div>
 
+
+
+  <!-- Admin Live Notice / Announcement Modal -->
+  <div id="noticeModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 border border-blue-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">📢 Publish Live Notice (Member App)</h3>
+        <button id="btnCloseNotice" type="button" class="text-2xl leading-none font-bold text-slate-400 hover:text-slate-800 cursor-pointer">×</button>
+      </div>
+      <p class="text-xs font-semibold text-slate-600">Ikkada type chesina message Member App top banner lo andhariki automatic ga kanipisthundi.</p>
+      <textarea id="noticeInputText" rows="3" placeholder="Ex: Sunday State Meeting at Vijayawada, 10 AM." class="w-full p-3 rounded-xl border-2 border-slate-200 text-xs font-bold text-slate-900 focus:border-blue-600 focus:outline-none"></textarea>
+      <div class="flex gap-2">
+        <button id="btnSaveNotice" type="button" class="flex-1 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold cursor-pointer">📢 Publish Notice</button>
+        <button id="btnClearNotice" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Trust Fund Donation Receipt PNG Modal -->
+  <div id="fundReceiptModal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 shadow-2xl space-y-3 border-2 border-emerald-400">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold text-emerald-800">🧾 Official Trust Fund Donation Receipt</h3>
+        <button id="btnCloseFundReceipt" type="button" class="text-2xl leading-none font-bold text-slate-400 hover:text-slate-800 cursor-pointer">×</button>
+      </div>
+      <div class="w-full overflow-auto rounded-xl border border-emerald-200 bg-slate-100 p-2 flex justify-center">
+        <canvas id="fundReceiptCanvas" width="1400" height="900" class="w-full max-w-[620px] h-auto rounded-lg shadow bg-white"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btnDownloadReceipt" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">⬇️ Download Receipt PNG</button>
+        <button id="btnPrintReceipt" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-extrabold cursor-pointer">🖨️ Print Receipt</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 6-Month Active Members Awards Leaderboard Modal -->
   <div id="awardsModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
@@ -949,10 +986,11 @@
     function renderAppsList() {
       updateKPIs();
       if (typeof updateAwardsBadge === 'function') updateAwardsBadge();
+      if (typeof updateExpiringKpi === 'function') updateExpiringKpi();
       const box = document.getElementById("appsList");
       const qRaw = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
       const qFlat = qRaw.replace(/\s+/g, "");
-      const filtered = apps.filter(a => { if (a.status === "activity") return false;
+      const filtered = apps.filter(a => { if (a.status === "activity" || a.status === "notice") return false;
         if (qRaw) {
           const dl = String(a.dlNumber || "").toLowerCase().replace(/\s+/g, "");
           const adh = String(a.aadhaar || "").toLowerCase().replace(/\s+/g, "");
@@ -1078,6 +1116,8 @@
         role: app.role || "Social Worker"
       };
       syncAllotmentButtons();
+      const _frBtn = document.getElementById("btnOpenFundReceipt");
+      if (_frBtn) _frBtn.classList.toggle("hidden", !(app.status === "fund" || app.recordType === "fund"));
       renderAppsList();
       checkConflictAndPreview();
     }
@@ -2897,6 +2937,163 @@
     const _btnPrCert = document.getElementById("btnPrintCert");
     if (_btnPrCert) _btnPrCert.addEventListener("click", () => window.print());
     updateAwardsBadge();
+
+  
+    // ---- LIVE NOTICE, CARD EXPIRY COUNT & OFFICIAL FUND RECEIPT PNG ----
+    let currentReceiptFilename = "DSS_Donation_Receipt.png";
+
+    function updateExpiringKpi() {
+      const el = document.getElementById("sumExpiring");
+      if (!el) return;
+      const cnt = apps.filter(a => {
+        if (!a || a.status !== "approved") return false;
+        const raw = String(a.validUpto || "31-12-2027").trim();
+        const parts = raw.split("-");
+        if (parts.length !== 3) return false;
+        const dt = parts[0].length === 4 ? new Date(`${parts[0]}-${parts[1]}-${parts[2]}`) : new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+        if (isNaN(dt.getTime())) return false;
+        const daysLeft = Math.ceil((dt.getTime() - Date.now()) / 86400000);
+        return daysLeft <= 90;
+      }).length;
+      el.textContent = String(cnt);
+    }
+
+    const _btnNoticeOpen = document.getElementById("btnOpenNotice");
+    if (_btnNoticeOpen) _btnNoticeOpen.addEventListener("click", () => {
+      const nr = apps.find(a => a && (a.uid === "DSS-NOTICE-LIVE" || a.status === "notice"));
+      document.getElementById("noticeInputText").value = nr ? String(nr.name || "") : "";
+      document.getElementById("noticeModal").classList.remove("hidden");
+    });
+    const _btnNoticeClose = document.getElementById("btnCloseNotice");
+    if (_btnNoticeClose) _btnNoticeClose.addEventListener("click", () => document.getElementById("noticeModal").classList.add("hidden"));
+    const _btnSaveNotice = document.getElementById("btnSaveNotice");
+    if (_btnSaveNotice) _btnSaveNotice.addEventListener("click", () => {
+      const txt = String(document.getElementById("noticeInputText").value || "").trim();
+      if (!txt) return showToast("⚠️ Enter a notice message!");
+      const rec = {
+        uid: "DSS-NOTICE-LIVE",
+        status: "notice",
+        recordType: "notice",
+        name: txt,
+        address: txt,
+        idNumber: "",
+        mobile: "",
+        submittedAt: new Date().toISOString()
+      };
+      apps = apps.filter(a => a && a.uid !== "DSS-NOTICE-LIVE" && a.status !== "notice");
+      apps.unshift(rec);
+      saveApps();
+      cloudUpsert(rec);
+      document.getElementById("noticeModal").classList.add("hidden");
+      showToast("📢 Notice published to Member App!");
+    });
+    const _btnClearNotice = document.getElementById("btnClearNotice");
+    if (_btnClearNotice) _btnClearNotice.addEventListener("click", () => {
+      apps = apps.filter(a => a && a.uid !== "DSS-NOTICE-LIVE" && a.status !== "notice");
+      saveApps();
+      cloudDelete("DSS-NOTICE-LIVE");
+      document.getElementById("noticeInputText").value = "";
+      document.getElementById("noticeModal").classList.add("hidden");
+      showToast("🗑️ Notice cleared.");
+    });
+
+    function drawFundReceiptCanvas(app) {
+      const c = document.getElementById("fundReceiptCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height;
+      const _comb = [app.address, app.notes, app.paymentDetails, app.rejectReason].filter(Boolean).join(" ");
+      const _am = _comb.match(/PAY:₹?([0-9]+(?:\.[0-9]+)?)/i);
+      const _um = _comb.match(/UTR:([A-Za-z0-9_-]+)/i);
+      const amt = String(app.payAmount || app.paidAmount || (_am ? _am[1] : "") || (String(app.aadhaar || "").startsWith("FUND:") ? String(app.aadhaar).replace("FUND:", "") : "0")).replace("₹", "");
+      const utr = String(app.payUtr || app.utr || (_um ? _um[1] : "") || (String(app.dlNumber || "").startsWith("UTR:") ? String(app.dlNumber).replace("UTR:", "") : "-"));
+      const recNo = `DSS-REC-${String(app.uid || Date.now()).slice(-6).toUpperCase()}`;
+      const issued = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+      const render = () => {
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#047857"; ctx.fillRect(0, 0, W, 175);
+        ctx.strokeStyle = "#047857"; ctx.lineWidth = 8; ctx.strokeRect(20, 20, W - 40, H - 40);
+        if (cardImages.logo && cardImages.logo.complete && cardImages.logo.naturalWidth > 0) {
+          ctx.drawImage(cardImages.logo, 60, 32, 112, 112);
+        }
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 44px Inter, Arial, sans-serif";
+        ctx.fillText("DRIVER SEVA SAMITHI", 198, 86);
+        ctx.font = "700 22px Inter, Arial, sans-serif"; ctx.fillStyle = "#d1fae5";
+        ctx.fillText("Regd. No. 434/2025  •  Official Trust Fund Donation Receipt", 198, 126);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 22px Inter, Arial, sans-serif";
+        ctx.fillText(`Receipt No: ${recNo}`, W - 64, 82);
+        ctx.fillText(`Date: ${issued}`, W - 64, 122);
+
+        // Body fields
+        const rows = [
+          ["Received with thanks from", String(app.name || "Well-Wisher").toUpperCase()],
+          ["Mobile Number", String(app.mobile || "-")],
+          ["Donation Amount (INR)", `Rs. ${amt}/-`],
+          ["Payment UTR / Ref ID", utr],
+          ["Purpose", "Driver Welfare & Trust Fund Support"]
+        ];
+        let y = 278;
+        rows.forEach(([lbl, val], i) => {
+          ctx.fillStyle = i % 2 === 0 ? "#f8fafc" : "#ffffff";
+          ctx.fillRect(60, y - 44, W - 120, 68);
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#475569"; ctx.font = "700 24px Inter, Arial, sans-serif";
+          ctx.fillText(lbl, 90, y);
+          ctx.fillStyle = i === 2 ? "#047857" : "#0f172a";
+          ctx.font = i === 2 ? "900 32px Inter, Arial, sans-serif" : "800 26px Inter, Arial, sans-serif";
+          ctx.fillText(val, 470, y);
+          y += 80;
+        });
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#64748b"; ctx.font = "700 20px Inter, Arial, sans-serif";
+        ctx.fillText("JAGGAYYAPET - 521175, NTR Dist. A.P.  •  driversevasamithi@gmail.com", 70, H - 72);
+        ctx.fillText("Helpline: +91 9502020511  |  +91 9505404201", 70, H - 40);
+
+        ctx.textAlign = "center";
+        if (cardImages.sig && cardImages.sig.complete && cardImages.sig.naturalWidth > 0) {
+          ctx.drawImage(cardImages.sig, W - 380, H - 180, 210, 74);
+        }
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(W - 400, H - 100); ctx.lineTo(W - 140, H - 100); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 22px Inter, Arial, sans-serif";
+        ctx.fillText("Authorized Signatory", W - 270, H - 68);
+      };
+      render();
+      if (!cardImages.logo.complete) cardImages.logo.addEventListener("load", render, { once: true });
+      if (!cardImages.sig.complete) cardImages.sig.addEventListener("load", render, { once: true });
+    }
+
+    const _btnFR = document.getElementById("btnOpenFundReceipt");
+    if (_btnFR) _btnFR.addEventListener("click", () => {
+      const app = apps.find(a => a.uid === selectedUid);
+      if (!app) return;
+      currentReceiptFilename = `DSS_Fund_Receipt_${String(app.name || "Donor").replace(/\s+/g, "_")}.png`;
+      drawFundReceiptCanvas(app);
+      document.getElementById("fundReceiptModal").classList.remove("hidden");
+    });
+    const _btnCloseFR = document.getElementById("btnCloseFundReceipt");
+    if (_btnCloseFR) _btnCloseFR.addEventListener("click", () => document.getElementById("fundReceiptModal").classList.add("hidden"));
+    const _btnDlFR = document.getElementById("btnDownloadReceipt");
+    if (_btnDlFR) _btnDlFR.addEventListener("click", () => {
+      const c = document.getElementById("fundReceiptCanvas");
+      if (!c) return;
+      try {
+        const url = c.toDataURL("image/png", 1.0);
+        c.toBlob(blob => triggerDirectDownload(url, blob, currentReceiptFilename), "image/png", 1.0);
+        openCardSaveModal(url, currentReceiptFilename);
+        showToast("🧾 Receipt PNG Ready!");
+      } catch (e) {
+        showToast("⚠️ Receipt download failed.");
+      }
+    });
+    const _btnPrFR = document.getElementById("btnPrintReceipt");
+    if (_btnPrFR) _btnPrFR.addEventListener("click", () => window.print());
+    updateExpiringKpi();
 
   </script>
 
