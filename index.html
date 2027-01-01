@@ -1621,25 +1621,26 @@
       loadCardPhotoWithFallback(canvas, rec, _photoToken, renderNow);
     }
 
-    function openCardSaveModal(dataUrl, filename) {
+    function openCardSaveModal(dataUrl, filename, titleLabel) {
       let m = document.getElementById("cardSaveModal");
       if (!m) {
         m = document.createElement("div");
         m.id = "cardSaveModal";
-        m.className = "no-print fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4";
+        m.className = "no-print fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4";
         m.innerHTML = `
           <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl text-center">
             <div class="flex items-center justify-between">
-              <p class="text-sm font-extrabold text-slate-900">🪪 Save High-Quality ID Card</p>
+              <p id="cardSaveTitle" class="text-sm font-extrabold text-slate-900">🪪 Save High-Quality Image</p>
               <button id="btnCloseCardSave" type="button" class="text-2xl leading-none font-bold text-slate-500 hover:text-slate-900 cursor-pointer">×</button>
             </div>
             <img id="cardSavePreviewImg" alt="ID Card" class="w-full max-h-[60vh] object-contain rounded-xl border border-slate-200 shadow" />
             <p class="text-[11px] font-bold text-slate-600">📱 iPhone/Mobile lo download kakapothe, image paina <b>long press</b> chesi <b>Save to Photos</b> click cheyandi.</p>
-            <a id="cardSaveDirectLink" class="block w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold">⬇️ Download PNG</a>
+            <div class="grid grid-cols-2 gap-2"><a id="cardSaveDirectLink" class="block w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold text-center">⬇️ Download PNG</a><button id="btnCardSaveShare" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">📤 Share / Save</button></div>
           </div>`;
         document.body.appendChild(m);
         document.getElementById("btnCloseCardSave").onclick = () => m.classList.add("hidden");
       }
+      const _cst = document.getElementById("cardSaveTitle"); if (_cst) _cst.textContent = titleLabel || "🪪 Save High-Quality Image";
       document.getElementById("cardSavePreviewImg").src = dataUrl;
       const dl = document.getElementById("cardSaveDirectLink");
       dl.download = filename;
@@ -1654,9 +1655,46 @@
       } catch (_) {
         dl.href = dataUrl;
       }
+      const _shBtn = document.getElementById("btnCardSaveShare");
+      if (_shBtn) {
+        _shBtn.onclick = async () => {
+          try {
+            const parts = dataUrl.split(",");
+            const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+            const bin = atob(parts[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            const file = new File([new Blob([arr], { type: mime })], filename, { type: mime });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: filename });
+              return;
+            }
+          } catch (_) {}
+          showToast("📱 Image paina long press chesi Save to Photos click cheyandi!");
+        };
+      }
       m.classList.remove("hidden");
     }
 
+
+    function downloadCanvasUniversal(canvas, filename, titleLabel) {
+      if (!canvas) return showToast("⚠️ Image not ready yet.");
+      try {
+        const url = canvas.toDataURL("image/png", 1.0);
+        if (typeof canvas.toBlob === "function") {
+          canvas.toBlob(blob => {
+            if (blob) triggerDirectDownload(url, blob, filename);
+          }, "image/png", 1.0);
+        } else {
+          triggerDirectDownload(url, null, filename);
+        }
+        openCardSaveModal(url, filename, titleLabel || "Save High-Quality Image");
+        showToast("✅ Ready! Long-press or tap Download/Share.");
+      } catch (e) {
+        console.error("Download error:", e);
+        showToast("⚠️ Download failed — try again.");
+      }
+    }
     function triggerDirectDownload(dataUrl, blob, filename) {
       try {
         const url = blob ? URL.createObjectURL(blob) : dataUrl;
@@ -2964,14 +3002,7 @@
     if (_btnDlCert) _btnDlCert.addEventListener("click", () => {
       const c = document.getElementById("certCanvas");
       if (!c) return;
-      try {
-        const url = c.toDataURL("image/png", 1.0);
-        c.toBlob(blob => triggerDirectDownload(url, blob, currentCertFilename), "image/png", 1.0);
-        openCardSaveModal(url, currentCertFilename);
-        showToast("📜 Certificate PNG Ready!");
-      } catch (e) {
-        showToast("⚠️ Certificate download failed.");
-      }
+      downloadCanvasUniversal(c, currentCertFilename, "📜 Appreciation Certificate");
     });
     const _btnPrCert = document.getElementById("btnPrintCert");
     if (_btnPrCert) _btnPrCert.addEventListener("click", () => window.print());
@@ -3121,14 +3152,7 @@
     if (_btnDlFR) _btnDlFR.addEventListener("click", () => {
       const c = document.getElementById("fundReceiptCanvas");
       if (!c) return;
-      try {
-        const url = c.toDataURL("image/png", 1.0);
-        c.toBlob(blob => triggerDirectDownload(url, blob, currentReceiptFilename), "image/png", 1.0);
-        openCardSaveModal(url, currentReceiptFilename);
-        showToast("🧾 Receipt PNG Ready!");
-      } catch (e) {
-        showToast("⚠️ Receipt download failed.");
-      }
+      downloadCanvasUniversal(c, currentReceiptFilename, "🧾 Donation Receipt");
     });
     const _btnPrFR = document.getElementById("btnPrintReceipt");
     if (_btnPrFR) _btnPrFR.addEventListener("click", () => window.print());
@@ -3401,10 +3425,8 @@
     document.getElementById("btnDownloadCustomCert")?.addEventListener("click", () => {
       const c = document.getElementById("customCertCanvas");
       if (!c) return;
-      const a = document.createElement("a");
-      a.download = `DSS_Custom_Certificate_${(document.getElementById("ccId").value || "MEMBER").replace(/\s+/g, "_")}.png`;
-      a.href = c.toDataURL("image/png");
-      a.click();
+      const fn = `DSS_Custom_Certificate_${(document.getElementById("ccId").value || "MEMBER").replace(/\s+/g, "_")}.png`;
+      downloadCanvasUniversal(c, fn, "📜 Custom Certificate");
     });
     document.getElementById("btnPrintCustomCert")?.addEventListener("click", () => {
       try { window.print(); } catch (_) {}
@@ -3572,10 +3594,8 @@
       const c = document.getElementById("apptLetterCanvas");
       const rec = getAdminPreviewRec();
       if (!c) return;
-      const a = document.createElement("a");
-      a.download = `DSS_${currentLetterMode === "appt" ? "Appointment" : "Welcome"}_Letter_${String(rec?.idNumber || "MEMBER").replace(/\s+/g, "_")}.png`;
-      a.href = c.toDataURL("image/png");
-      a.click();
+      const fn = `DSS_${currentLetterMode === "appt" ? "Appointment" : "Welcome"}_Letter_${String(rec?.idNumber || "MEMBER").replace(/\s+/g, "_")}.png`;
+      downloadCanvasUniversal(c, fn, currentLetterMode === "appt" ? "📄 Appointment Letter" : "👋 Welcome Letter");
     });
     document.getElementById("btnPrintApptLetter")?.addEventListener("click", () => {
       try { window.print(); } catch (_) {}
