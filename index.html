@@ -241,11 +241,12 @@
         <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-extrabold">📊 Total: <span id="sumGrand">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 font-extrabold">📅 Expiring: <span id="sumExpiring">0</span></span>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="btnOpenNotice" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm">📢 Notice</button>
-        <button id="btnOpenAwards" type="button" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[11px] font-extrabold cursor-pointer shadow-sm">🏆 Awards <span id="awardsCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
-        <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer">📊 Export CSV</button>
-        <button id="btnChangePin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">🔐 PIN</button>
+      <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+        <button id="btnOpenNotice" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">📢 <span>Notice</span></button>
+        <button id="btnOpenTickets" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">📩 <span>Tickets</span> <span id="ticketsOpenBadge" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
+        <button id="btnOpenAwards" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">🏆 <span>Awards</span> <span id="awardsCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
+        <button id="btnExportCsv" type="button" class="col-span-2 sm:col-span-1 px-2.5 py-2 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap flex items-center justify-center gap-1">📊 <span>Export CSV</span></button>
+        <button id="btnChangePin" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer whitespace-nowrap flex items-center justify-center gap-1">🔐 <span>PIN</span></button>
       </div>
     </section>
 
@@ -414,6 +415,10 @@
             <div class="no-print grid grid-cols-2 gap-3 w-full max-w-[360px]">
               <button id="btnAdminDownload" type="button" class="py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold cursor-pointer">⬇️ డౌన్‌లోడ్ PNG</button>
               <button id="btnAdminPrint" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-extrabold cursor-pointer">🖨️ ప్రింట్</button>
+            </div>
+            <div class="no-print grid grid-cols-2 gap-2 w-full max-w-[360px]">
+              <button id="btnOpenCustomCert" type="button" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm">📜 Custom Certificate</button>
+              <button id="btnOpenApptLetter" type="button" class="py-2.5 px-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm">📄 Appointment Letter</button>
             </div>
             <button id="btnOpenFundReceipt" type="button" class="no-print hidden w-full max-w-[360px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer shadow">🧾 Generate Donation Receipt PNG</button>
           </div>
@@ -996,7 +1001,7 @@
     }
 
     function updateKPIs() {
-      const memberApps = apps.filter(a => a && a.status !== "activity" && a.status !== "notice");
+      const memberApps = apps.filter(a => a && a.status !== "activity" && a.status !== "notice" && a.status !== "ticket");
       const pendCnt = memberApps.filter(a => a.status === "pending").length;
       const apprCnt = memberApps.filter(a => a.status === "approved").length;
       const idsCnt = memberApps.filter(a => a.status !== "fund" && a.status !== "rejected" && String(a.idNumber || "").trim() !== "").length;
@@ -1015,11 +1020,12 @@
     function renderAppsList() {
       updateKPIs();
       if (typeof updateAwardsBadge === 'function') updateAwardsBadge();
+      if (typeof updateTicketsBadge === 'function') updateTicketsBadge();
       if (typeof updateExpiringKpi === 'function') updateExpiringKpi();
       const box = document.getElementById("appsList");
       const qRaw = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
       const qFlat = qRaw.replace(/\s+/g, "");
-      const filtered = apps.filter(a => { if (a.status === "activity" || a.status === "notice") return false;
+      const filtered = apps.filter(a => { if (a.status === "activity" || a.status === "notice" || a.status === "ticket") return false;
         if (qRaw) {
           const dl = String(a.dlNumber || "").toLowerCase().replace(/\s+/g, "");
           const adh = String(a.aadhaar || "").toLowerCase().replace(/\s+/g, "");
@@ -3131,5 +3137,450 @@
   </script>
 
 
+
+  <!-- Help / Complaint Tickets Modal (Admin) -->
+  <div id="ticketsModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-gradient-to-r from-indigo-700 to-blue-700 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold">📩 Member Help &amp; Complaint Tickets</h3>
+          <p class="text-[11px] text-indigo-100 font-semibold">మెంబర్స్ పంపిన సమస్యలు / కార్డు సవరణ అభ్యర్థనలు</p>
+        </div>
+        <button id="btnCloseTickets" type="button" class="text-2xl leading-none font-bold text-white/90 hover:text-white cursor-pointer">×</button>
+      </div>
+      <div class="px-4 py-2.5 bg-indigo-50 border-b border-indigo-200 flex items-center gap-2 shrink-0">
+        <button type="button" data-tktfilt="ALL" class="tkt-filt-btn px-3 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer">All</button>
+        <button type="button" data-tktfilt="Open" class="tkt-filt-btn px-3 py-1 rounded-lg bg-white text-indigo-900 border border-indigo-200 text-[11px] font-extrabold cursor-pointer">Open</button>
+        <button type="button" data-tktfilt="Resolved" class="tkt-filt-btn px-3 py-1 rounded-lg bg-white text-emerald-800 border border-emerald-200 text-[11px] font-extrabold cursor-pointer">Resolved</button>
+        <span id="ticketsSummaryText" class="ml-auto text-[11px] font-extrabold text-indigo-900"></span>
+      </div>
+      <div id="ticketsListBox" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Direct Custom Certificate Modal (Admin - Any Approved Member) -->
+  <div id="customCertModal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
+      <div class="px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between shrink-0">
+        <h3 class="text-sm sm:text-base font-extrabold">📜 Direct Custom Certificate Generator</h3>
+        <button id="btnCloseCustomCert" type="button" class="text-2xl leading-none font-bold text-white/90 hover:text-white cursor-pointer">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <input id="ccName" type="text" placeholder="Member Name" class="px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          <input id="ccId" type="text" placeholder="DSS ID Number" class="px-3 py-2 rounded-xl border border-slate-300 font-bold uppercase" />
+          <select id="ccTitleSel" class="px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
+            <option value="CERTIFICATE OF APPRECIATION">Certificate of Appreciation</option>
+            <option value="BLOOD DONATION APPRECIATION">Blood Donation Appreciation</option>
+            <option value="SPECIAL SERVICE AWARD">Special Service Award</option>
+            <option value="DEDICATED VOLUNTEER AWARD">Dedicated Volunteer Award</option>
+            <option value="BEST DRIVER WELFARE SUPPORTER">Best Driver Welfare Supporter</option>
+            <option value="CUSTOM">Custom Title...</option>
+          </select>
+        </div>
+        <input id="ccCustomTitle" type="text" placeholder="Enter custom certificate title..." class="hidden w-full px-3 py-2 rounded-xl border border-amber-300 text-xs font-bold" />
+        <input id="ccSubtitle" type="text" placeholder="Award subtitle (e.g. RECOGNITION FOR OUTSTANDING COMMUNITY SERVICE)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+        <textarea id="ccReason" rows="2" placeholder="Citation / reason text..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></textarea>
+        <div class="bg-slate-100 rounded-xl p-2 flex justify-center">
+          <canvas id="customCertCanvas" width="1600" height="1130" class="w-full max-w-[660px] h-auto rounded-lg shadow bg-white"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnDownloadCustomCert" type="button" class="py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold cursor-pointer">⬇️ Download Certificate PNG</button>
+          <button id="btnPrintCustomCert" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-extrabold cursor-pointer">🖨️ Print Certificate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Appointment / Welcome Letter Modal (Admin) -->
+  <div id="apptLetterModal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
+      <div class="px-5 py-3 bg-gradient-to-r from-indigo-700 to-blue-800 text-white flex items-center justify-between shrink-0">
+        <h3 class="text-sm sm:text-base font-extrabold">📄 Official Appointment / Welcome Letter</h3>
+        <button id="btnCloseApptLetter" type="button" class="text-2xl leading-none font-bold text-white/90 hover:text-white cursor-pointer">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnLetterTypeAppt" type="button" class="py-2 rounded-xl bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">🏅 Appointment Letter (Leaders)</button>
+          <button id="btnLetterTypeWelcome" type="button" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">👋 Welcome Letter (Members)</button>
+        </div>
+        <div class="bg-slate-100 rounded-xl p-2 flex justify-center">
+          <canvas id="apptLetterCanvas" width="1240" height="1754" class="w-full max-w-[430px] h-auto rounded-lg shadow bg-white"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnDownloadApptLetter" type="button" class="py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold cursor-pointer">⬇️ Download Letter PNG</button>
+          <button id="btnPrintApptLetter" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-extrabold cursor-pointer">🖨️ Print Letter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- TICKETS (HELP / COMPLAINT BOX) ----
+    let currentTicketFilter = "ALL";
+    function updateTicketsBadge() {
+      const b = document.getElementById("ticketsOpenBadge");
+      if (!b) return;
+      const openCnt = apps.filter(a => a && a.status === "ticket" && (a.ticketStatus || "Open") === "Open").length;
+      b.textContent = String(openCnt);
+    }
+    function renderTicketsList() {
+      updateTicketsBadge();
+      const box = document.getElementById("ticketsListBox");
+      const sum = document.getElementById("ticketsSummaryText");
+      if (!box) return;
+      const allT = apps.filter(a => a && a.status === "ticket")
+        .sort((x, y) => String(y.createdAt || "").localeCompare(String(x.createdAt || "")));
+      const openCnt = allT.filter(t => (t.ticketStatus || "Open") === "Open").length;
+      if (sum) sum.textContent = `Open: ${openCnt} • Total: ${allT.length}`;
+      const rows = allT.filter(t => currentTicketFilter === "ALL" ? true : (t.ticketStatus || "Open") === currentTicketFilter);
+      if (rows.length === 0) {
+        box.innerHTML = `<div class="p-8 text-center text-sm font-bold text-slate-500">No tickets found (సమస్యలు / టికెట్లు లేవు).</div>`;
+        return;
+      }
+      box.innerHTML = rows.map(t => {
+        const isOpen = (t.ticketStatus || "Open") === "Open";
+        const mob = String(t.mobile || "").replace(/\D/g, "").slice(-10);
+        const dt = t.createdAt ? new Date(t.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+        const waReply = `Namaskaram ${t.name || "Member"} garu,\nYour DSS Ticket *${t.uid}* (${t.category || "Support"}) status is now: *${isOpen ? "Under Review" : "Resolved"}*.\n— *Driver Seva Samithi*`;
+        const waHref = mob.length === 10 ? `https://wa.me/91${mob}?text=${encodeURIComponent(waReply)}` : "#";
+        return `
+          <div class="rounded-2xl border-2 ${isOpen ? "border-indigo-200 bg-indigo-50/40" : "border-emerald-200 bg-emerald-50/40"} p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isOpen ? "bg-amber-200 text-amber-900" : "bg-emerald-200 text-emerald-900"}">${isOpen ? "OPEN" : "RESOLVED"}</span>
+                <span class="text-xs font-black text-indigo-900">${escapeHtml(t.uid)}</span>
+                <span class="text-[10px] font-bold text-slate-500">${escapeHtml(dt)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-extrabold text-slate-700">${escapeHtml(t.category || "Support")}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-800">${escapeHtml(t.name || "-")} • 📞 ${escapeHtml(mob || "-")}${t.idNumber ? ` • 🆔 ${escapeHtml(t.idNumber)}` : ""}</div>
+            <p class="text-xs font-semibold text-slate-700 bg-white rounded-xl p-2.5 border border-slate-200 whitespace-pre-wrap">${escapeHtml(t.message || "")}</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-tkt-toggle="${escapeHtml(t.uid)}" class="px-3 py-1.5 rounded-xl ${isOpen ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-amber-500 hover:bg-amber-600 text-white"} text-[11px] font-extrabold cursor-pointer">${isOpen ? "✅ Mark Resolved" : "🔄 Reopen"}</button>
+              ${mob.length === 10 ? `<a href="${waHref}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold">💬 WhatsApp Reply</a>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll("[data-tkt-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const uid = btn.dataset.tktToggle;
+          const rec = apps.find(a => a && a.uid === uid);
+          if (!rec) return;
+          rec.ticketStatus = (rec.ticketStatus || "Open") === "Open" ? "Resolved" : "Open";
+          saveApps();
+          cloudUpsert(rec);
+          renderTicketsList();
+          showToast(rec.ticketStatus === "Resolved" ? "✅ Ticket Resolved!" : "🔄 Ticket Reopened!");
+        });
+      });
+    }
+    const _btnTktOpen = document.getElementById("btnOpenTickets");
+    if (_btnTktOpen) _btnTktOpen.addEventListener("click", () => {
+      renderTicketsList();
+      document.getElementById("ticketsModal").classList.remove("hidden");
+    });
+    const _btnTktClose = document.getElementById("btnCloseTickets");
+    if (_btnTktClose) _btnTktClose.addEventListener("click", () => document.getElementById("ticketsModal").classList.add("hidden"));
+    document.querySelectorAll(".tkt-filt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTicketFilter = btn.dataset.tktfilt;
+        document.querySelectorAll(".tkt-filt-btn").forEach(b => {
+          b.className = b === btn
+            ? "tkt-filt-btn px-3 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer"
+            : "tkt-filt-btn px-3 py-1 rounded-lg bg-white text-indigo-900 border border-indigo-200 text-[11px] font-extrabold cursor-pointer";
+        });
+        renderTicketsList();
+      });
+    });
+
+    // ---- DIRECT CUSTOM CERTIFICATE GENERATOR ----
+    function drawCustomCertCanvas() {
+      const c = document.getElementById("customCertCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height;
+      const name = (document.getElementById("ccName").value || "DSS MEMBER").toUpperCase();
+      const idNum = (document.getElementById("ccId").value || "-").toUpperCase();
+      const selTitle = document.getElementById("ccTitleSel").value;
+      const title = selTitle === "CUSTOM" ? (document.getElementById("ccCustomTitle").value || "CERTIFICATE OF APPRECIATION").toUpperCase() : selTitle;
+      const subtitle = (document.getElementById("ccSubtitle").value || "IN RECOGNITION OF DEDICATED SERVICE TO DRIVER WELFARE").toUpperCase();
+      const reason = document.getElementById("ccReason").value || "For your valuable contribution and commitment towards the welfare and unity of drivers.";
+
+      const render = () => {
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#fffdf5"); bg.addColorStop(0.5, "#ffffff"); bg.addColorStop(1, "#fef9e7");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "#f97316"; ctx.fillRect(0, 0, W / 3, 22);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(W / 3, 0, W / 3, 22);
+        ctx.fillStyle = "#16a34a"; ctx.fillRect((2 * W) / 3, 0, W / 3, 22);
+
+        ctx.strokeStyle = "#1e3a8a"; ctx.lineWidth = 14; ctx.strokeRect(42, 48, W - 84, H - 96);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 5; ctx.strokeRect(66, 72, W - 132, H - 144);
+
+        if (cardImages.logo && cardImages.logo.complete && cardImages.logo.naturalWidth > 0) {
+          ctx.drawImage(cardImages.logo, W / 2 - 76, 98, 152, 152);
+        }
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#1e3a8a"; ctx.font = "900 44px Inter, Georgia, serif";
+        ctx.fillText("DRIVER SEVA SAMITHI", W / 2, 304);
+        ctx.fillStyle = "#475569"; ctx.font = "700 22px Inter, Arial, sans-serif";
+        ctx.fillText("Regd. No. 434/2025  •  A Registered Trust for Driver Welfare", W / 2, 340);
+
+        ctx.fillStyle = "#b45309"; ctx.font = "900 58px Georgia, serif";
+        ctx.fillText(title, W / 2, 442);
+        ctx.fillStyle = "#b91c1c"; ctx.font = "800 24px Inter, Arial, sans-serif";
+        ctx.fillText(subtitle, W / 2, 490);
+
+        ctx.fillStyle = "#334155"; ctx.font = "600 26px Georgia, serif";
+        ctx.fillText("This certificate is proudly presented to", W / 2, 560);
+        ctx.fillStyle = "#0f172a"; ctx.font = "900 66px Georgia, serif";
+        ctx.fillText(name, W / 2, 646);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 360, 668); ctx.lineTo(W / 2 + 360, 668); ctx.stroke();
+
+        ctx.fillStyle = "#1e40af"; ctx.font = "800 29px Inter, Arial, sans-serif";
+        ctx.fillText(`ID Number: ${idNum}`, W / 2, 718);
+
+        // Wrap reason text neatly
+        ctx.fillStyle = "#334155"; ctx.font = "600 25px Inter, Arial, sans-serif";
+        const words = reason.split(/\s+/);
+        let line = "", yy = 782;
+        words.forEach(w => {
+          const test = line ? line + " " + w : w;
+          if (ctx.measureText(test).width > 1220) {
+            ctx.fillText(line, W / 2, yy); line = w; yy += 38;
+          } else line = test;
+        });
+        if (line) ctx.fillText(line, W / 2, yy);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#1e293b"; ctx.font = "800 24px Inter, Arial, sans-serif";
+        const issued = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        ctx.fillText(`Issued Date: ${issued}`, 150, 968);
+        ctx.font = "600 20px Inter, Arial, sans-serif"; ctx.fillStyle = "#64748b";
+        ctx.fillText("JAGGAYYAPET - 521175, NTR Dist. A.P.", 150, 1004);
+
+        ctx.textAlign = "center";
+        if (cardImages.sig && cardImages.sig.complete && cardImages.sig.naturalWidth > 0) {
+          ctx.drawImage(cardImages.sig, W - 430, 882, 230, 80);
+        }
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(W - 460, 966); ctx.lineTo(W - 170, 966); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 24px Inter, Arial, sans-serif";
+        ctx.fillText("Founder & Chairman", W - 315, 1002);
+      };
+      render();
+      if (cardImages.logo && !cardImages.logo.complete) cardImages.logo.addEventListener("load", render, { once: true });
+      if (cardImages.sig && !cardImages.sig.complete) cardImages.sig.addEventListener("load", render, { once: true });
+    }
+
+    const _btnCustomCert = document.getElementById("btnOpenCustomCert");
+    if (_btnCustomCert) _btnCustomCert.addEventListener("click", () => {
+      const rec = getAdminPreviewRec();
+      if (!rec) return showToast("⚠️ ముందు ఒక Member ని select చేయండి.");
+      document.getElementById("ccName").value = rec.name || "";
+      document.getElementById("ccId").value = rec.idNumber || getNextIdNumber(rec.state);
+      document.getElementById("ccTitleSel").value = "CERTIFICATE OF APPRECIATION";
+      document.getElementById("ccCustomTitle").classList.add("hidden");
+      document.getElementById("ccSubtitle").value = "IN RECOGNITION OF DEDICATED SERVICE TO DRIVER WELFARE";
+      document.getElementById("ccReason").value = `In sincere appreciation of ${rec.name || "the member"}'s dedicated service, unity, and active support towards the Driver Seva Samithi community.`;
+      drawCustomCertCanvas();
+      document.getElementById("customCertModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseCustomCert")?.addEventListener("click", () => document.getElementById("customCertModal").classList.add("hidden"));
+    document.getElementById("ccTitleSel")?.addEventListener("change", (e) => {
+      document.getElementById("ccCustomTitle").classList.toggle("hidden", e.target.value !== "CUSTOM");
+      drawCustomCertCanvas();
+    });
+    ["ccName", "ccId", "ccCustomTitle", "ccSubtitle", "ccReason"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", drawCustomCertCanvas);
+    });
+    document.getElementById("btnDownloadCustomCert")?.addEventListener("click", () => {
+      const c = document.getElementById("customCertCanvas");
+      if (!c) return;
+      const a = document.createElement("a");
+      a.download = `DSS_Custom_Certificate_${(document.getElementById("ccId").value || "MEMBER").replace(/\s+/g, "_")}.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    });
+    document.getElementById("btnPrintCustomCert")?.addEventListener("click", () => {
+      try { window.print(); } catch (_) {}
+      const c = document.getElementById("customCertCanvas");
+      if (c) showToast("⬇️ Download PNG కొట్టి ప్రింట్ చేసుకోండి!");
+    });
+
+    // ---- OFFICIAL APPOINTMENT / WELCOME LETTER GENERATOR ----
+    let currentLetterMode = "appt";
+    function drawApptLetterCanvas(rec) {
+      const c = document.getElementById("apptLetterCanvas");
+      if (!c || !rec) return;
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height;
+
+      const render = () => {
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        // Tricolor top ribbon
+        ctx.fillStyle = "#f97316"; ctx.fillRect(0, 0, W / 3, 20);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(W / 3, 0, W / 3, 20);
+        ctx.fillStyle = "#16a34a"; ctx.fillRect((2 * W) / 3, 0, W / 3, 20);
+
+        // Clean Letterhead Banner
+        ctx.fillStyle = "#0b2c6b"; ctx.fillRect(0, 20, W, 208);
+        if (cardImages.logo && cardImages.logo.complete && cardImages.logo.naturalWidth > 0) {
+          ctx.drawImage(cardImages.logo, 64, 48, 148, 148);
+        }
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fbbf24"; ctx.font = "900 50px Georgia, serif";
+        ctx.fillText("DRIVER SEVA SAMITHI", 238, 98);
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 24px Inter, Arial, sans-serif";
+        ctx.fillText("Regd. No. 434/2025  •  A Registered Trust for Driver Welfare", 238, 138);
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "600 20px Inter, Arial, sans-serif";
+        ctx.fillText("JAGGAYYAPET - 521175, NTR Dist., A.P.  |  driversevasamithi@gmail.com", 238, 174);
+
+        // Gold bar
+        ctx.fillStyle = "#d97706"; ctx.fillRect(0, 228, W, 8);
+
+        // Ref No & Date
+        const today = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+        const refNum = `DSS/${currentLetterMode === "appt" ? "APPT" : "WEL"}/2027/${String(rec.idNumber || "085").replace(/[^0-9]/g, "") || "085"}`;
+        ctx.fillStyle = "#334155"; ctx.font = "700 22px Inter, Arial, sans-serif";
+        ctx.fillText(`Ref. No: ${refNum}`, 74, 294);
+        ctx.textAlign = "right";
+        ctx.fillText(`Date: ${today}`, W - 74, 294);
+
+        // Title
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#0b2c6b"; ctx.font = "900 38px Georgia, serif";
+        ctx.fillText(currentLetterMode === "appt" ? "OFFICIAL APPOINTMENT LETTER" : "OFFICIAL WELCOME LETTER", W / 2, 378);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 290, 396); ctx.lineTo(W / 2 + 290, 396); ctx.stroke();
+
+        // Addressed To block
+        ctx.textAlign = "left";
+        const addrX = 74;
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 24px Inter, Arial, sans-serif";
+        ctx.fillText("To,", addrX, 466);
+        ctx.font = "900 28px Georgia, serif";
+        ctx.fillText(`Shri / Smt. ${(rec.name || "DSS MEMBER").toUpperCase()}`, addrX, 508);
+        const loc = [rec.village || rec.area, rec.mandal, rec.district, rec.state].filter(Boolean).join(", ");
+        ctx.font = "600 22px Inter, Arial, sans-serif"; ctx.fillStyle = "#334155";
+        ctx.fillText(`DSS ID Number : ${rec.idNumber || "-"}  |  Card Tier: ${rec.cardTier || "Silver"}`, addrX, 548);
+        ctx.fillText(`Location           : ${loc || "-"}`, addrX, 582);
+        ctx.fillText(`Mobile Number : +91 ${String(rec.mobile || "").replace(/\D/g, "").slice(-10) || "-"}`, addrX, 616);
+
+        // Subject
+        const roleTxt = rec.role || "Social Worker";
+        const lvlTxt = rec.level || "Mandal Level";
+        const validTxt = rec.validUpto || "31-12-2027";
+        ctx.fillStyle = "#eff6ff";
+        ctx.fillRect(addrX - 10, 656, W - 128, 66);
+        ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(addrX - 10, 656); ctx.lineTo(addrX - 10, 722); ctx.stroke();
+        ctx.fillStyle = "#1e3a8a"; ctx.font = "800 22px Inter, Arial, sans-serif";
+        ctx.fillText(
+          currentLetterMode === "appt"
+            ? `Subject: Appointment as ${roleTxt} (${lvlTxt}) — Valid upto ${validTxt}`
+            : `Subject: Welcome to Driver Seva Samithi Family — ID: ${rec.idNumber || "-"}`,
+          addrX + 14, 697
+        );
+
+        // Body paragraphs
+        const drawPara = (text, startY, maxW, lineH) => {
+          const words = text.split(/\s+/);
+          let line = "", y = startY;
+          words.forEach(w => {
+            const test = line ? line + " " + w : w;
+            if (ctx.measureText(test).width > maxW) { ctx.fillText(line, addrX, y); line = w; y += lineH; }
+            else line = test;
+          });
+          if (line) { ctx.fillText(line, addrX, y); y += lineH; }
+          return y;
+        };
+
+        ctx.fillStyle = "#1e293b"; ctx.font = "500 23px Georgia, serif";
+        let y = 782;
+        if (currentLetterMode === "appt") {
+          y = drawPara(`Dear ${rec.name || "Member"},`, y, W - 148, 36) + 14;
+          y = drawPara(`We are pleased to officially appoint you as ${roleTxt} (${lvlTxt}) of DRIVER SEVA SAMITHI (Regd. No. 434/2025), effective immediately and valid until ${validTxt}. This appointment recognizes your commitment, leadership, and dedication to the welfare and dignity of fellow drivers.`, y, W - 148, 38) + 20;
+          y = drawPara("Key Responsibilities & Code of Conduct:", y, W - 148, 36) + 8;
+          ctx.font = "500 21px Inter, Arial, sans-serif";
+          [
+            "1. Promote unity, road safety awareness, and mutual help among drivers in your area.",
+            "2. Support emergency road assistance, blood donation drives, and welfare activities.",
+            "3. Uphold complete transparency and collect funds strictly through official Trust QR codes.",
+            "4. Never misuse the Trust name, logo, or ID card for personal or unauthorized purposes."
+          ].forEach(b => { y = drawPara(b, y, W - 160, 34) + 6; });
+          y += 14;
+          ctx.font = "500 23px Georgia, serif";
+          y = drawPara("We wish you great success in serving our driver community with honesty, compassion, and pride.", y, W - 148, 38);
+        } else {
+          y = drawPara(`Dear ${rec.name || "Member"},`, y, W - 148, 36) + 14;
+          y = drawPara(`Warm welcome to the DRIVER SEVA SAMITHI (Regd. No. 434/2025) family! Your official membership registration has been approved with ID Number ${rec.idNumber || "-"} (${rec.cardTier || "Silver"} Card), valid upto ${validTxt}.`, y, W - 148, 38) + 22;
+          y = drawPara("As a valued member, you now have access to our Digital ID Card, Emergency SOS & GPS Help, Blood Donor Finder, and Seva / Events Recognition Awards through our official Member App.", y, W - 148, 38) + 22;
+          y = drawPara("Together, let us stand united for road safety, mutual support, and the welfare of every driver across India. Jai Hind!", y, W - 148, 38);
+        }
+
+        // Signature block
+        ctx.textAlign = "center";
+        if (cardImages.sig && cardImages.sig.complete && cardImages.sig.naturalWidth > 0) {
+          ctx.drawImage(cardImages.sig, W - 400, 1400, 260, 88);
+        }
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(W - 430, 1496); ctx.lineTo(W - 110, 1496); ctx.stroke();
+        ctx.fillStyle = "#0b2c6b"; ctx.font = "900 24px Inter, Arial, sans-serif";
+        ctx.fillText("SK Mastan Vali", W - 270, 1532);
+        ctx.fillStyle = "#475569"; ctx.font = "700 20px Inter, Arial, sans-serif";
+        ctx.fillText("Founder & Chairman", W - 270, 1562);
+        ctx.fillText("DRIVER SEVA SAMITHI", W - 270, 1590);
+
+        // Footer contact strip
+        ctx.fillStyle = "#0b2c6b"; ctx.fillRect(0, H - 92, W, 92);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fbbf24"; ctx.font = "800 18px Inter, Arial, sans-serif";
+        ctx.fillText("OFFICIAL HELPLINE CONTACTS", W / 2, H - 56);
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 17px Inter, Arial, sans-serif";
+        ctx.fillText("SK Mastan Vali (Founder & Chairman): 9505404201  •  SK Akbar (Wise Chairman, Telangana): 9502780618  •  SK Mahammad (Office Executive): 9502020511", W / 2, H - 24);
+      };
+      render();
+      if (cardImages.logo && !cardImages.logo.complete) cardImages.logo.addEventListener("load", render, { once: true });
+      if (cardImages.sig && !cardImages.sig.complete) cardImages.sig.addEventListener("load", render, { once: true });
+    }
+
+    const _btnAppt = document.getElementById("btnOpenApptLetter");
+    if (_btnAppt) _btnAppt.addEventListener("click", () => {
+      const rec = getAdminPreviewRec();
+      if (!rec) return showToast("⚠️ ముందు ఒక Member ని select చేయండి.");
+      currentLetterMode = (rec.role && rec.role !== "Social Worker") ? "appt" : "welcome";
+      syncLetterToggle();
+      drawApptLetterCanvas(rec);
+      document.getElementById("apptLetterModal").classList.remove("hidden");
+    });
+    function syncLetterToggle() {
+      const a = document.getElementById("btnLetterTypeAppt");
+      const w = document.getElementById("btnLetterTypeWelcome");
+      if (!a || !w) return;
+      a.className = currentLetterMode === "appt" ? "py-2 rounded-xl bg-indigo-700 text-white text-xs font-extrabold cursor-pointer" : "py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer";
+      w.className = currentLetterMode === "welcome" ? "py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer" : "py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer";
+    }
+    document.getElementById("btnLetterTypeAppt")?.addEventListener("click", () => { currentLetterMode = "appt"; syncLetterToggle(); drawApptLetterCanvas(getAdminPreviewRec()); });
+    document.getElementById("btnLetterTypeWelcome")?.addEventListener("click", () => { currentLetterMode = "welcome"; syncLetterToggle(); drawApptLetterCanvas(getAdminPreviewRec()); });
+    document.getElementById("btnCloseApptLetter")?.addEventListener("click", () => document.getElementById("apptLetterModal").classList.add("hidden"));
+    document.getElementById("btnDownloadApptLetter")?.addEventListener("click", () => {
+      const c = document.getElementById("apptLetterCanvas");
+      const rec = getAdminPreviewRec();
+      if (!c) return;
+      const a = document.createElement("a");
+      a.download = `DSS_${currentLetterMode === "appt" ? "Appointment" : "Welcome"}_Letter_${String(rec?.idNumber || "MEMBER").replace(/\s+/g, "_")}.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    });
+    document.getElementById("btnPrintApptLetter")?.addEventListener("click", () => {
+      try { window.print(); } catch (_) {}
+      showToast("⬇️ Download PNG కొట్టి ప్రింట్ చేసుకోండి!");
+    });
+  </script>
 </body>
 </html>
