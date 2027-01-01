@@ -1862,7 +1862,8 @@
       document.getElementById("adminBrandTitle").textContent = bName;
       updateSupportTitle(adminLang);
       updateExtraAdminI18n(adminLang);
-      document.getElementById("adminBrandSub").textContent = adminLang === "en" ? bSub : `${bSub} • ${APP_SUBS_ADMIN.en}`;
+      document.getElementById("adminBrandSub").textContent = bSub;
+      try { localStorage.setItem("dss_admin_lang", adminLang); } catch (_) {}
       document.title = `${bName} – Admin App`;
       document.getElementById("aKpiPendingLbl").textContent = abi(adminLang, "kpiPending");
       document.getElementById("aKpiApprovedLbl").textContent = abi(adminLang, "kpiApproved");
