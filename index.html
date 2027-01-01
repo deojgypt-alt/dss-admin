@@ -235,6 +235,7 @@
     <!-- Fund & Collection Summary + CSV Export + PIN Settings -->
     <section class="no-print bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-3 text-xs">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-extrabold border border-indigo-200">🆔 Total IDs: <span id="sumTotalIds">0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 font-extrabold">💰 Fees: <span id="sumFees">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-extrabold">💚 Donations: <span id="sumFunds">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-extrabold">📊 Total: <span id="sumGrand">₹0</span></span>
@@ -415,7 +416,6 @@
               <button id="btnAdminPrint" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-extrabold cursor-pointer">🖨️ ప్రింట్</button>
             </div>
             <button id="btnOpenFundReceipt" type="button" class="no-print hidden w-full max-w-[360px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer shadow">🧾 Generate Donation Receipt PNG</button>
-            <button id="btnAdminWhatsAppApprove" type="button" class="no-print w-full max-w-[360px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow cursor-pointer">💬 Send Approved on WhatsApp</button>
           </div>
         </div>
       </div>
@@ -943,7 +943,7 @@
 
     function getNextIdNumber(stateCode) {
       const st = (stateCode || "AP").toUpperCase();
-      let maxNum = 0;
+      let maxNum = 84; // Start new auto IDs from 085 (001-084 reserved for manual IDs)
       const re = /^DSS\s+[A-Z]{2,3}\s+(\d+)$/i;
       apps.forEach(a => {
         if (!a.idNumber) return;
@@ -996,11 +996,17 @@
     }
 
     function updateKPIs() {
-      document.getElementById("kpiPending").textContent = String(apps.filter(a => a.status === "pending").length);
-      document.getElementById("kpiApproved").textContent = String(apps.filter(a => a.status === "approved").length);
+      const memberApps = apps.filter(a => a && a.status !== "activity" && a.status !== "notice");
+      const pendCnt = memberApps.filter(a => a.status === "pending").length;
+      const apprCnt = memberApps.filter(a => a.status === "approved").length;
+      const idsCnt = memberApps.filter(a => a.status !== "fund" && a.status !== "rejected" && String(a.idNumber || "").trim() !== "").length;
+      document.getElementById("kpiPending").textContent = String(pendCnt);
+      document.getElementById("kpiApproved").textContent = String(apprCnt);
+      const sumIdsEl = document.getElementById("sumTotalIds");
+      if (sumIdsEl) sumIdsEl.textContent = String(idsCnt);
       const nextEl = document.getElementById("kpiNextStateID");
       if (currentStateFilter === "ALL") {
-        nextEl.textContent = eabi(adminLang, "selectState");
+        nextEl.textContent = getNextIdNumber("AP");
       } else {
         nextEl.textContent = getNextIdNumber(currentStateFilter);
       }
@@ -1177,6 +1183,7 @@
       selectApplication(app.uid);
       showToast(`✅ ఆమోదించబడింది! ID: ${app.idNumber} (${app.cardTier})`);
       speakText(`${app.name} గారిని ఆమోదించాము. ఐడీ నంబర్ ${app.idNumber}. కార్డు రకం ${app.cardTier}.`);
+      setTimeout(() => { if (typeof openWhatsAppApproveModal === "function") openWhatsAppApproveModal(app); }, 350);
     }
 
     // Bind Filters
@@ -2370,27 +2377,30 @@
 
     // One-tap WhatsApp Approval Message (in-page modal with real <a> link + Copy — zero popup block!)
     const waModal = document.getElementById("waApproveModal");
+    function openWhatsAppApproveModal(rec) {
+      if (!waModal) return;
+      if (!rec) return showToast("⚠️ ముందు ఒక దరఖాస్తును ఎంచుకోండి.");
+      const mob = String(rec.mobile || "").replace(/\D/g, "");
+      const hasValidMob = mob.length >= 10;
+      const cleanMsg = `🎉 *Congratulations ${rec.name || "Member"}!*\nYour *Driver Seva Samithi (Regd. No. 434/2025)* ID Card is *APPROVED*!\n\n🆔 ID Number: *${rec.idNumber || getNextIdNumber(rec.state)}*\n🏅 Card Type: *${rec.cardTier || "Silver"}*\n🎖️ Designation: *${rec.role || "Social Worker"}*\n📍 State: *${rec.state || "AP"}*\n📅 Valid Upto: *${rec.validUpto || "31-12-2027"}*\n\n📲 *Download ID Card (Front & Back):*\n1. Open: https://dss-member.deo-jgypt.workers.dev/\n2. Tap *My Card (నా కార్డు)* tab\n3. Enter your 10-digit mobile number & tap *Check*\n\nఅభినందనలు! మీ DSS ID కార్డు ఆమోదించబడింది. పై లింక్‌లో మీ ఫోన్ నంబర్ ఇచ్చి కార్డు డౌన్‌లోడ్ చేసుకోండి.\n\n— *DRIVER SEVA SAMITHI*`;
+      document.getElementById("waMsgPreview").value = cleanMsg;
+      const anchor = document.getElementById("waOpenAnchor");
+      const numBox = document.getElementById("waTargetNum");
+      if (hasValidMob) {
+        numBox.textContent = `To: +91 ${mob.slice(-10)} (${rec.name || "Member"})`;
+        anchor.href = `https://wa.me/91${mob.slice(-10)}?text=${encodeURIComponent(cleanMsg)}`;
+        anchor.classList.remove("opacity-50", "pointer-events-none");
+      } else {
+        numBox.textContent = "No 10-digit mobile number — copy message manually below.";
+        anchor.href = "#";
+        anchor.classList.add("opacity-50", "pointer-events-none");
+      }
+      waModal.classList.remove("hidden");
+    }
     const _waAppBtn = document.getElementById("btnAdminWhatsAppApprove");
     if (_waAppBtn && waModal) {
       _waAppBtn.addEventListener("click", () => {
-        const rec = getAdminPreviewRec();
-        if (!rec) return showToast("⚠️ ముందు ఒక దరఖాస్తును ఎంచుకోండి.");
-        const mob = String(rec.mobile || "").replace(/\D/g, "");
-        const hasValidMob = mob.length >= 10;
-        const cleanMsg = `Congratulations ${rec.name || "Member"}! Your *Driver Seva Samithi* ID Card is APPROVED.\n\n🆔 ID Number: *${rec.idNumber}*\n🏅 Card Type: *${rec.cardTier}*\n🎖️ Designation: *${rec.role}*\n📍 State: *${rec.state}*\n📅 Valid Upto: *${rec.validUpto || "31-12-2027"}*\n\nThank you for joining Driver Seva Samithi!`;
-        document.getElementById("waMsgPreview").value = cleanMsg;
-        const anchor = document.getElementById("waOpenAnchor");
-        const numBox = document.getElementById("waTargetNum");
-        if (hasValidMob) {
-          numBox.textContent = `To: +91 ${mob.slice(-10)} (${rec.name || "Member"})`;
-          anchor.href = `https://wa.me/91${mob.slice(-10)}?text=${encodeURIComponent(cleanMsg)}`;
-          anchor.classList.remove("opacity-50", "pointer-events-none");
-        } else {
-          numBox.textContent = "No 10-digit mobile number — copy message manually below.";
-          anchor.href = "#";
-          anchor.classList.add("opacity-50", "pointer-events-none");
-        }
-        waModal.classList.remove("hidden");
+        openWhatsAppApproveModal(getAdminPreviewRec());
       });
     }
     const _waClose = document.getElementById("btnCloseWaModal");
