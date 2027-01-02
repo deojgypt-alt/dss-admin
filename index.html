@@ -451,7 +451,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <div class="flex flex-col gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
           <div class="min-w-0">
-            <p class="text-xs font-extrabold text-slate-900 leading-tight">SK Mastan Vali</p>
+            <p class="text-xs font-extrabold text-slate-900 leading-tight">SK Mastan Ali</p>
             <p class="text-[11px] font-bold text-blue-700">Founder &amp; Chairman</p>
             <p class="text-xs font-extrabold text-slate-800 mt-0.5">+91 9505404201</p>
           </div>
@@ -1056,6 +1056,13 @@
         const okState = currentStateFilter === "ALL" ? true : a.state === currentStateFilter;
         return okStatus && okState;
       });
+      if (selectedUid && !filtered.some(x => x.uid === selectedUid)) {
+        selectedUid = null;
+        const _dp = document.getElementById("detailPanel");
+        if (_dp) _dp.classList.add("hidden");
+        const _ep = document.getElementById("emptyDetail") || document.getElementById("detailEmpty");
+        if (_ep) _ep.classList.remove("hidden");
+      }
       if (filtered.length === 0) {
         box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm font-bold text-slate-500 border border-slate-200">${escapeHtml(eabi(adminLang, 'emptyList'))}</div>`;
         return;
@@ -1459,6 +1466,18 @@
         return (!mandal || pl !== mandal) && (!dist || pl !== dist);
       });
       return parts.join(", ") || "";
+    }
+
+    function formatDesignationDisplay(rec) {
+      const role = String((rec && rec.role) || "Social Worker").trim();
+      const lvl = String((rec && rec.level) || "").toLowerCase();
+      const mandal = String((rec && rec.mandal) || "").trim();
+      const district = String((rec && rec.district) || "").trim();
+      const state = String((rec && rec.state) || "").trim();
+      if (lvl.includes("mandal") && mandal) return `${role}, ${mandal} (M)`;
+      if (lvl.includes("district") && district) return `${role}, ${district}(D)`;
+      if (lvl.includes("state") && state) return `${role}, ${state} (S)`;
+      return role;
     }
 
     function formatCardDesignation(rec) {
@@ -3018,7 +3037,9 @@
         // ID Number
         ctx.fillStyle = "#1e40af";
         ctx.font = "800 30px Inter, Arial, sans-serif";
-        ctx.fillText(`ID Number: ${row.idNumber || "-"}`, W / 2, 718);
+        const _aRec = apps.find(x => x && x.idNumber && x.idNumber === row.idNumber) || row;
+        const _aDesig = formatDesignationDisplay(_aRec);
+        ctx.fillText(`ID Number: ${row.idNumber || "-"}  •  ${_aDesig}`, W / 2, 718, W - 260);
 
         // Citation
         ctx.fillStyle = "#334155";
@@ -3047,6 +3068,9 @@
         ctx.beginPath(); ctx.moveTo(W - 460, 966); ctx.lineTo(W - 170, 966); ctx.stroke();
         ctx.fillStyle = "#0f172a";
         ctx.font = "800 24px Inter, Arial, sans-serif";
+        ctx.fillStyle = "#0b2c6b"; ctx.font = "800 21px Inter, Arial, sans-serif";
+        ctx.fillText("SK Mastan Ali", W - 315, 974);
+        ctx.fillStyle = "#334155"; ctx.font = "700 18px Inter, Arial, sans-serif";
         ctx.fillText("Founder & Chairman", W - 315, 1002);
       };
       render();
@@ -3445,7 +3469,8 @@
         ctx.beginPath(); ctx.moveTo(W / 2 - 360, 668); ctx.lineTo(W / 2 + 360, 668); ctx.stroke();
 
         ctx.fillStyle = "#1e40af"; ctx.font = "800 29px Inter, Arial, sans-serif";
-        ctx.fillText(`ID Number: ${idNum}`, W / 2, 718);
+        const _cDesig = formatDesignationDisplay(typeof getAdminPreviewRec === "function" ? getAdminPreviewRec() : {});
+        ctx.fillText(`ID Number: ${idNum}  •  ${_cDesig}`, W / 2, 718, W - 260);
 
         // Wrap reason text neatly
         ctx.fillStyle = "#334155"; ctx.font = "600 25px Inter, Arial, sans-serif";
@@ -3573,8 +3598,7 @@
         ctx.fillText(`Mobile Number : +91 ${String(rec.mobile || "").replace(/\D/g, "").slice(-10) || "-"}`, addrX, 616);
 
         // Subject
-        const roleTxt = rec.role || "Social Worker";
-        const lvlTxt = rec.level || "Mandal Level";
+        const desigDisp = formatDesignationDisplay(rec);
         const validTxt = rec.validUpto || "31-12-2027";
         ctx.fillStyle = "#eff6ff";
         ctx.fillRect(addrX - 10, 656, W - 128, 66);
@@ -3583,8 +3607,8 @@
         ctx.fillStyle = "#1e3a8a"; ctx.font = "800 22px Inter, Arial, sans-serif";
         ctx.fillText(
           currentLetterMode === "appt"
-            ? `Subject: Appointment as ${roleTxt} (${lvlTxt}) — Valid upto ${validTxt}`
-            : `Subject: Welcome to Driver Seva Samithi Family — ID: ${rec.idNumber || "-"}`,
+            ? `Subject: Appointment as ${desigDisp} — Valid upto ${validTxt}`
+            : `Subject: Welcome to Driver Seva Samithi Family — ${desigDisp} | ID: ${rec.idNumber || "-"}`,
           addrX + 14, 697
         );
 
@@ -3605,7 +3629,7 @@
         let y = 782;
         if (currentLetterMode === "appt") {
           y = drawPara(`Dear ${rec.name || "Member"},`, y, W - 148, 36) + 14;
-          y = drawPara(`We are pleased to officially appoint you as ${roleTxt} (${lvlTxt}) of DRIVER SEVA SAMITHI (Regd. No. 434/2025), effective immediately and valid until ${validTxt}. This appointment recognizes your commitment, leadership, and dedication to the welfare and dignity of fellow drivers.`, y, W - 148, 38) + 20;
+          y = drawPara(`We are pleased to officially appoint you as ${desigDisp} of DRIVER SEVA SAMITHI (Regd. No. 434/2025), effective immediately and valid until ${validTxt}. This appointment recognizes your commitment, leadership, and dedication to the welfare and dignity of fellow drivers.`, y, W - 148, 38) + 20;
           y = drawPara("Key Responsibilities & Code of Conduct:", y, W - 148, 36) + 8;
           ctx.font = "500 21px Inter, Arial, sans-serif";
           [
@@ -3632,7 +3656,7 @@
         ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(W - 430, 1496); ctx.lineTo(W - 110, 1496); ctx.stroke();
         ctx.fillStyle = "#0b2c6b"; ctx.font = "900 24px Inter, Arial, sans-serif";
-        ctx.fillText("SK Mastan Vali", W - 270, 1532);
+        ctx.fillText("SK Mastan Ali", W - 270, 1532);
         ctx.fillStyle = "#475569"; ctx.font = "700 20px Inter, Arial, sans-serif";
         ctx.fillText("Founder & Chairman", W - 270, 1562);
         ctx.fillText("DRIVER SEVA SAMITHI", W - 270, 1590);
@@ -3642,8 +3666,8 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "#fbbf24"; ctx.font = "800 18px Inter, Arial, sans-serif";
         ctx.fillText("OFFICIAL HELPLINE CONTACTS", W / 2, H - 56);
-        ctx.fillStyle = "#ffffff"; ctx.font = "700 17px Inter, Arial, sans-serif";
-        ctx.fillText("SK Mastan Vali (Founder & Chairman): 9505404201  •  SK Akbar (Wise Chairman, Telangana): 9502780618  •  SK Mahammad (Office Executive): 9502020511", W / 2, H - 24);
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 14px Inter, Arial, sans-serif";
+        ctx.fillText("SK Mastan Ali (Founder & Chairman): 9505404201  •  SK Akbar (Wise Chairman, Telangana): 9502780618  •  SK Mahammad (Office Executive): 9502020511", W / 2, H - 24, W - 36);
       };
       render();
       if (cardImages.logo && !cardImages.logo.complete) cardImages.logo.addEventListener("load", render, { once: true });
