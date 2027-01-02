@@ -239,13 +239,16 @@
         <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 font-extrabold">💰 Fees: <span id="sumFees">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 font-extrabold">💚 Donations: <span id="sumFunds">₹0</span></span>
         <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-extrabold">📊 Total: <span id="sumGrand">₹0</span></span>
-        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 font-extrabold">📅 Expiring: <span id="sumExpiring">0</span></span>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 font-extrabold border border-rose-200">🧾 Expenses: <span id="sumExpenses">₹0</span></span>
+        <span id="sumBalancePill" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 font-extrabold border border-emerald-300">💵 Balance: <span id="sumBalance">₹0</span></span>
+        <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-900 font-extrabold">📅 Expiring: <span id="sumExpiring">0</span></span>
       </div>
       <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
         <button id="btnOpenNotice" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">📢 <span>Notice</span></button>
         <button id="btnOpenTickets" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">📩 <span>Tickets</span> <span id="ticketsOpenBadge" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
         <button id="btnOpenAwards" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">🏆 <span>Awards</span> <span id="awardsCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
-        <button id="btnExportCsv" type="button" class="col-span-2 sm:col-span-1 px-2.5 py-2 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap flex items-center justify-center gap-1">📊 <span>Export CSV</span></button>
+        <button id="btnOpenExpenses" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold cursor-pointer shadow-sm whitespace-nowrap flex items-center justify-center gap-1">🧾 <span>Expenses</span> <span id="expensesCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
+        <button id="btnExportCsv" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap flex items-center justify-center gap-1">📊 <span>Export CSV</span></button>
         <button id="btnChangePin" type="button" class="px-2.5 py-2 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer whitespace-nowrap flex items-center justify-center gap-1">🔐 <span>PIN</span></button>
       </div>
     </section>
@@ -307,6 +310,20 @@
             </div>
 
             <!-- Docs Verification Box (Aadhaar VISIBLE to Admin) -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 min-w-0">
+                <p class="text-[10px] font-bold text-sky-800">🏡 Village / Area</p>
+                <p id="dVillage" class="text-xs sm:text-sm font-black text-sky-950 mt-0.5 break-words">-</p>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 min-w-0">
+                <p class="text-[10px] font-bold text-indigo-800">📍 Mandal</p>
+                <p id="dMandal" class="text-xs sm:text-sm font-black text-indigo-950 mt-0.5 break-words">-</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 min-w-0">
+                <p class="text-[10px] font-bold text-amber-800">🏙️ District</p>
+                <p id="dDistrict" class="text-xs sm:text-sm font-black text-amber-950 mt-0.5 break-words">-</p>
+              </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-purple-50 border border-purple-200 rounded-xl p-3">
                 <p id="aDlLbl" class="text-[11px] font-bold text-purple-800">🚘 డ్రైవింగ్ లైసెన్స్ (కార్డులో కనిపిస్తుంది)</p>
@@ -1001,7 +1018,7 @@
     }
 
     function updateKPIs() {
-      const memberApps = apps.filter(a => a && a.status !== "activity" && a.status !== "notice" && a.status !== "ticket");
+      const memberApps = apps.filter(a => a && a.status !== "activity" && a.status !== "notice" && a.status !== "ticket" && a.status !== "expense" && a.status !== "expense_deleted");
       const pendCnt = memberApps.filter(a => a.status === "pending").length;
       const apprCnt = memberApps.filter(a => a.status === "approved").length;
       const idsCnt = memberApps.filter(a => a.status !== "fund" && a.status !== "rejected" && String(a.idNumber || "").trim() !== "").length;
@@ -1021,11 +1038,12 @@
       updateKPIs();
       if (typeof updateAwardsBadge === 'function') updateAwardsBadge();
       if (typeof updateTicketsBadge === 'function') updateTicketsBadge();
+      if (typeof updateExpensesBadge === 'function') updateExpensesBadge();
       if (typeof updateExpiringKpi === 'function') updateExpiringKpi();
       const box = document.getElementById("appsList");
       const qRaw = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
       const qFlat = qRaw.replace(/\s+/g, "");
-      const filtered = apps.filter(a => { if (a.status === "activity" || a.status === "notice" || a.status === "ticket") return false;
+      const filtered = apps.filter(a => { if (a.status === "activity" || a.status === "notice" || a.status === "ticket" || a.status === "expense" || a.status === "expense_deleted") return false;
         if (qRaw) {
           const dl = String(a.dlNumber || "").toLowerCase().replace(/\s+/g, "");
           const adh = String(a.aadhaar || "").toLowerCase().replace(/\s+/g, "");
@@ -1055,7 +1073,7 @@
                 <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(a.name)}</p>
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-black shrink-0 ${a.state === "TG" ? "bg-teal-100 text-teal-800" : "bg-blue-100 text-blue-800"}">${escapeHtml(a.state)}</span>
               </div>
-              <p class="text-[11px] font-semibold text-slate-600 truncate">${escapeHtml(a.mandal)}, ${escapeHtml(a.district)} • ${escapeHtml(a.mobile)}</p>
+              <p class="text-[11px] font-semibold text-slate-600 truncate">${escapeHtml([extractCleanVillage(a), a.mandal, a.district].filter(Boolean).join(" • "))} • ${escapeHtml(a.mobile)}</p>
               <div class="mt-1 flex flex-wrap gap-1">
                 ${ok
                   ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ ${escapeHtml(a.idNumber)} • ${escapeHtml(a.cardTier)}</span>`
@@ -1122,7 +1140,13 @@
       } else { photo.classList.add("hidden"); ph.classList.remove("hidden"); }
 
       document.getElementById("dName").textContent = app.name;
-      document.getElementById("dMeta").textContent = `${app.state} • ${app.district} • ${app.mandal} • 📞 ${app.mobile} • 🩸 ${app.blood || "-"}`;
+      document.getElementById("dMeta").textContent = `${app.state} • 📞 ${app.mobile} • 🩸 ${app.blood || "-"}`;
+      const _vEl = document.getElementById("dVillage");
+      if (_vEl) _vEl.textContent = extractCleanVillage(app) || "-";
+      const _mEl = document.getElementById("dMandal");
+      if (_mEl) _mEl.textContent = String(app.mandal || "").trim() || "-";
+      const _dEl = document.getElementById("dDistrict");
+      if (_dEl) _dEl.textContent = String(app.district || "").trim() || "-";
       document.getElementById("dIdBadge").textContent = app.status === "rejected"
         ? "❌ తిరస్కరించబడింది (Rejected)"
         : (app.idNumber ? `ID: ${app.idNumber} (${app.cardTier})` : `కొత్త ID వస్తుంది: ${getNextIdNumber(app.state)}`);
@@ -1424,21 +1448,50 @@
     const cardBgImg = new Image();
     cardBgImg.src = CARD_BG_URI;
 
+    function extractCleanVillage(rec) {
+      if (rec && (rec.village || rec.area)) return String(rec.village || rec.area).trim();
+      const raw = String((rec && rec.address) || "").replace(/\[PAY:[^\]]*\]/gi, "").trim();
+      if (!raw) return "";
+      const mandal = String((rec && rec.mandal) || "").trim().toLowerCase();
+      const dist = String((rec && rec.district) || "").trim().toLowerCase();
+      const parts = raw.split(",").map(s => s.trim()).filter(Boolean).filter(p => {
+        const pl = p.toLowerCase();
+        return (!mandal || pl !== mandal) && (!dist || pl !== dist);
+      });
+      return parts.join(", ") || "";
+    }
+
+    function formatCardDesignation(rec) {
+      const role = String((rec && rec.role) || "Social Worker").trim();
+      const lvl = String((rec && rec.level) || "").toLowerCase();
+      const mandal = String((rec && rec.mandal) || "").trim();
+      const district = String((rec && rec.district) || "").trim();
+      const state = String((rec && rec.state) || "").trim();
+      let out = role;
+      if (lvl.includes("mandal") && mandal) {
+        out = `${role}, ${mandal} (M)`;
+      } else if (lvl.includes("district") && district) {
+        out = `${role}, ${district}(D)`;
+      } else if (lvl.includes("state") && state) {
+        out = `${role}, ${state} (S)`;
+      }
+      return out.toUpperCase();
+    }
+
     function formatCardAddress(rec) {
-      const rawAddr = String(rec.address || "").replace(/\[PAY:[^\]]*\]/gi, "").trim();
+      const village = extractCleanVillage(rec);
       const mandal = String(rec.mandal || "").trim();
       const district = String(rec.district || "").trim();
-      // Always show Village, Mandal cleanly (without duplicating)
-      let village = rawAddr;
-      if (village && mandal && village.toLowerCase().includes(mandal.toLowerCase())) {
-        // already includes mandal
-        return village.toUpperCase();
+      const seen = new Set();
+      const parts = [];
+      for (const raw of [village, mandal, district]) {
+        const val = String(raw || "").trim();
+        if (!val) continue;
+        const key = val.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        parts.push(val);
       }
-      if (village && district && village.toLowerCase() === district.toLowerCase()) {
-        village = "";
-      }
-      const parts = [village, mandal].filter(Boolean);
-      if (parts.length === 0 && district) return district.toUpperCase();
       return parts.join(", ").toUpperCase();
     }
 
@@ -1561,7 +1614,7 @@
         // 5. Crisp Member Info Rows (Designation, Mobile, ID Number, DL No., Address [Village, Mandal])
         const addrStr = formatCardAddress(rec);
         const rows = [
-          { icon: "person", bg: "#1d4ed8", label: "Designation", val: String(rec.role || "Social Worker").toUpperCase() },
+          { icon: "person", bg: "#1d4ed8", label: "Designation", val: formatCardDesignation(rec) },
           { icon: "phone", bg: "#16a34a", label: "Mobile No.", val: String(rec.mobile || "") },
           { icon: "id", bg: "#dc2626", label: "ID Number", val: String(rec.idNumber || "") },
           { icon: "dl", bg: "#7c3aed", label: "License No.", val: String(rec.dlNumber || "").toUpperCase() },
@@ -2483,18 +2536,43 @@
       return m ? Number(m[1]) : 0;
     }
     function updateCollectionTotals() {
-      let fees = 0, funds = 0;
+      let fees = 0, funds = 0, expenses = 0;
       apps.forEach(a => {
+        if (!a) return;
+        const st = String(a.status || "");
+        if (st === "activity" || st === "notice" || st === "ticket" || st === "expense_deleted" || st === "rejected") return;
         const amt = extractAmtNum(a);
-        if (a.recordType === "fund" || a.status === "fund") funds += amt;
+        if (st === "expense" || a.recordType === "expense") expenses += amt;
+        else if (a.recordType === "fund" || st === "fund") funds += amt;
         else fees += amt;
       });
+      const grand = fees + funds;
+      const balance = grand - expenses;
       const ef = document.getElementById("sumFees");
       const efn = document.getElementById("sumFunds");
       const eg = document.getElementById("sumGrand");
+      const ee = document.getElementById("sumExpenses");
+      const eb = document.getElementById("sumBalance");
+      const ebp = document.getElementById("sumBalancePill");
       if (ef) ef.textContent = "₹" + fees.toLocaleString("en-IN");
       if (efn) efn.textContent = "₹" + funds.toLocaleString("en-IN");
-      if (eg) eg.textContent = "₹" + (fees + funds).toLocaleString("en-IN");
+      if (eg) eg.textContent = "₹" + grand.toLocaleString("en-IN");
+      if (ee) ee.textContent = "₹" + expenses.toLocaleString("en-IN");
+      if (eb) eb.textContent = (balance < 0 ? "-₹" : "₹") + Math.abs(balance).toLocaleString("en-IN");
+      if (ebp) {
+        ebp.className = balance < 0
+          ? "px-2.5 py-1 rounded-lg bg-red-100 text-red-900 font-extrabold border border-red-300"
+          : "px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 font-extrabold border border-emerald-300";
+      }
+      const mTot = document.getElementById("expModalTotal");
+      const mExp = document.getElementById("expModalSpent");
+      const mBal = document.getElementById("expModalBalance");
+      if (mTot) mTot.textContent = "₹" + grand.toLocaleString("en-IN");
+      if (mExp) mExp.textContent = "₹" + expenses.toLocaleString("en-IN");
+      if (mBal) {
+        mBal.textContent = (balance < 0 ? "-₹" : "₹") + Math.abs(balance).toLocaleString("en-IN");
+        mBal.className = balance < 0 ? "text-base font-black text-red-700" : "text-base font-black text-emerald-800";
+      }
     }
     const _origUpdKpi = updateKPIs;
     updateKPIs = function() { _origUpdKpi(); updateCollectionTotals(); };
@@ -3602,6 +3680,234 @@
       try { window.print(); } catch (_) {}
       showToast("⬇️ Download PNG కొట్టి ప్రింట్ చేసుకోండి!");
     });
+  </script>
+
+  <!-- Expenses & Balance Ledger Modal -->
+  <div id="expensesModal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border-2 border-rose-200 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-700 to-rose-800 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm sm:text-base font-black flex items-center gap-1.5">🧾 Expenses &amp; Balance (ఖర్చుల నమోదు)</h3>
+          <p class="text-[11px] text-rose-100 font-semibold">Total Fees + Donations నుండి ఖర్చులు automatic గా deduct అవుతాయి</p>
+        </div>
+        <button id="btnCloseExpenses" type="button" class="text-2xl leading-none font-bold text-white/80 hover:text-white cursor-pointer px-1">×</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- Live Totals Strip -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            <p class="text-[10px] font-bold text-amber-800 uppercase">Total Amount</p>
+            <p id="expModalTotal" class="text-base font-black text-amber-950">₹0</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+            <p class="text-[10px] font-bold text-rose-800 uppercase">Expenses</p>
+            <p id="expModalSpent" class="text-base font-black text-rose-800">₹0</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+            <p class="text-[10px] font-bold text-emerald-800 uppercase">Available Balance</p>
+            <p id="expModalBalance" class="text-base font-black text-emerald-800">₹0</p>
+          </div>
+        </div>
+
+        <!-- Add Expense Form -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+          <p class="text-xs font-extrabold text-slate-800">➕ కొత్త ఖర్చు నమోదు చేయండి (Add New Expense)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label for="expDate" class="block text-[10px] font-bold text-slate-600 mb-0.5">Date *</label>
+              <input id="expDate" type="date" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+            <div>
+              <label for="expCategory" class="block text-[10px] font-bold text-slate-600 mb-0.5">Category *</label>
+              <select id="expCategory" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900">
+                <option value="Event / Program">Event / Program</option>
+                <option value="Medical / Welfare Help">Medical / Welfare Help</option>
+                <option value="Printing / ID Cards">Printing / ID Cards</option>
+                <option value="Office / Travel">Office / Travel</option>
+                <option value="Food / Refreshments">Food / Refreshments</option>
+                <option value="Other Expense">Other Expense</option>
+              </select>
+            </div>
+            <div>
+              <label for="expAmount" class="block text-[10px] font-bold text-slate-600 mb-0.5">Amount (₹) *</label>
+              <input id="expAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 1500" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="expReason" class="block text-[10px] font-bold text-slate-600 mb-0.5">Description / Reason *</label>
+              <input id="expReason" type="text" placeholder="e.g. Banner printing / Meeting tea" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+            <div>
+              <label for="expParty" class="block text-[10px] font-bold text-slate-600 mb-0.5">Paid To / By (Optional)</label>
+              <input id="expParty" type="text" placeholder="e.g. Sri Sai Printers / SK Mastan" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900" />
+            </div>
+          </div>
+          <p id="expErrMsg" class="hidden text-[11px] font-bold text-rose-700"></p>
+          <button id="btnAddExpense" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer shadow">➕ Save Expense &amp; Update Balance</button>
+        </div>
+
+        <!-- Expense History List -->
+        <div>
+          <p class="text-xs font-extrabold text-slate-800 mb-2">📋 నమోదైన ఖర్చుల వివరాలు (Expense History)</p>
+          <div id="expensesListBox" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function getActiveExpenses() {
+        return apps
+          .filter(a => a && (a.status === "expense" || a.recordType === "expense") && a.status !== "expense_deleted")
+          .sort((a, b) => String(b.submittedAt || b.district || "").localeCompare(String(a.submittedAt || a.district || "")));
+      }
+
+      window.updateExpensesBadge = function () {
+        const badge = document.getElementById("expensesCountBadge");
+        if (badge) badge.textContent = String(getActiveExpenses().length);
+      };
+
+      function renderExpensesList() {
+        updateCollectionTotals();
+        updateExpensesBadge();
+        const box = document.getElementById("expensesListBox");
+        if (!box) return;
+        const list = getActiveExpenses();
+        if (list.length === 0) {
+          box.innerHTML = `<div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs font-bold text-slate-500">ఇంకా ఖర్చులు నమోదు కాలేదు (No expenses added yet).</div>`;
+          return;
+        }
+        box.innerHTML = list.map(e => {
+          const amt = extractAmtNum(e);
+          const dateTxt = String(e.district || e.submittedAt || "").slice(0, 10);
+          const catTxt = String(e.name || "Expense");
+          const reasonTxt = String(e.address || "").replace(/\[PAY:[^\]]*\]/gi, "").trim();
+          const partyTxt = String(e.mandal || "").trim();
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">${escapeHtml(catTxt)}</span>
+                  <span class="text-[10px] font-bold text-slate-500">📅 ${escapeHtml(dateTxt || "-")}</span>
+                </div>
+                <p class="text-xs font-extrabold text-slate-900 mt-1 break-words">${escapeHtml(reasonTxt || "-")}</p>
+                ${partyTxt ? `<p class="text-[10px] font-semibold text-slate-500 mt-0.5">Paid to/by: ${escapeHtml(partyTxt)}</p>` : ""}
+              </div>
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                <span class="text-sm font-black text-rose-700">-₹${amt.toLocaleString("en-IN")}</span>
+                <button type="button" data-del-exp="${escapeHtml(e.uid)}" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-rose-100 border border-slate-300 text-[10px] font-bold text-slate-700 hover:text-rose-800 cursor-pointer">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll("[data-del-exp]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const uid = btn.getAttribute("data-del-exp");
+            if (!btn.dataset.confirm) {
+              btn.dataset.confirm = "1";
+              btn.textContent = "Confirm?";
+              btn.className = "px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold cursor-pointer";
+              setTimeout(() => {
+                if (btn.isConnected && btn.dataset.confirm === "1") {
+                  delete btn.dataset.confirm;
+                  btn.textContent = "Delete";
+                  btn.className = "px-2 py-0.5 rounded-md bg-slate-100 hover:bg-rose-100 border border-slate-300 text-[10px] font-bold text-slate-700 hover:text-rose-800 cursor-pointer";
+                }
+              }, 3500);
+              return;
+            }
+            const rec = apps.find(x => x && x.uid === uid);
+            if (!rec) return;
+            rec.status = "expense_deleted";
+            saveApps();
+            try { if (typeof cloudUpsert === "function") await cloudUpsert(rec); } catch (_) {}
+            renderExpensesList();
+            showToast("🗑️ Expense removed & Balance updated!");
+          });
+        });
+      }
+
+      const openBtn = document.getElementById("btnOpenExpenses");
+      const closeBtn = document.getElementById("btnCloseExpenses");
+      const modal = document.getElementById("expensesModal");
+      const dateEl = document.getElementById("expDate");
+      if (dateEl && !dateEl.value) {
+        dateEl.value = new Date().toISOString().slice(0, 10);
+      }
+
+      if (openBtn && modal) {
+        openBtn.addEventListener("click", () => {
+          if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+          const errEl = document.getElementById("expErrMsg");
+          if (errEl) errEl.classList.add("hidden");
+          renderExpensesList();
+          modal.classList.remove("hidden");
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      }
+
+      const addBtn = document.getElementById("btnAddExpense");
+      if (addBtn) {
+        addBtn.addEventListener("click", async () => {
+          const errEl = document.getElementById("expErrMsg");
+          const showErr = msg => { if (errEl) { errEl.textContent = msg; errEl.classList.remove("hidden"); } };
+          if (errEl) errEl.classList.add("hidden");
+
+          const dt = (document.getElementById("expDate").value || "").trim() || new Date().toISOString().slice(0, 10);
+          const cat = (document.getElementById("expCategory").value || "Other Expense").trim();
+          const amt = Number(document.getElementById("expAmount").value || 0);
+          const reason = (document.getElementById("expReason").value || "").trim();
+          const party = (document.getElementById("expParty").value || "").trim();
+
+          if (!amt || isNaN(amt) || amt <= 0) return showErr("⚠️ దయచేసి సరైన Amount (₹) ఎంటర్ చేయండి.");
+          if (!reason) return showErr("⚠️ దయచేసి Description / Reason రాయండి.");
+
+          const rec = {
+            uid: "EXP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5).toUpperCase(),
+            status: "expense",
+            recordType: "expense",
+            idNumber: "",
+            name: cat,
+            mobile: "",
+            state: "AP",
+            district: dt,
+            mandal: party,
+            address: reason,
+            blood: "",
+            dlNumber: "",
+            aadhaar: "",
+            cardTier: "",
+            level: "",
+            role: cat,
+            payAmount: String(Math.round(amt)),
+            payUtr: "",
+            validUpto: "",
+            submittedAt: new Date().toISOString()
+          };
+
+          addBtn.disabled = true;
+          addBtn.textContent = "⏳ Saving...";
+          apps.push(rec);
+          saveApps();
+          try { if (typeof cloudUpsert === "function") await cloudUpsert(rec); } catch (_) {}
+          document.getElementById("expAmount").value = "";
+          document.getElementById("expReason").value = "";
+          document.getElementById("expParty").value = "";
+          addBtn.disabled = false;
+          addBtn.textContent = "➕ Save Expense & Update Balance";
+          renderExpensesList();
+          showToast("✅ Expense saved! Available Balance updated.");
+        });
+      }
+
+      updateExpensesBadge();
+    })();
   </script>
 </body>
 </html>
